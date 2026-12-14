@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Approval Gate — AI Agent Execution Control</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Utility Bar -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true"></span>
+          <span class="brand-name">Approval Gate</span>
+        </div>
+        <span class="divider-v"></span>
+        <nav class="nav-tabs" role="tablist">
+          <button class="nav-tab active" data-view="inbox" role="tab">
+            Inbox <span id="pendingCount" class="count-pill">0</span>
+          </button>
+          <button class="nav-tab" data-view="policies" role="tab">Policies</button>
+          <button class="nav-tab" data-view="audit" role="tab">Audit Chain</button>
+        </nav>
+      </div>
+
+      <div class="topbar-right">
+        <button id="chainStatusBtn" class="chain-pill" title="Verify SHA-256 hash chain">
+          <span class="status-dot ok" id="chainDot"></span>
+          <span id="chainLabel">Chain Verified</span>
+        </button>
+        <button id="openSimBtn" class="btn btn-primary">+ Simulate Call</button>
+        <button id="themeToggle" class="btn btn-icon" aria-label="Toggle theme" title="Switch Light / Dark">◐</button>
+      </div>
+    </header>
+
+    <!-- VIEW 1: INBOX (Master-Detail Split) -->
+    <main id="view-inbox" class="workspace">
+      <aside class="queue-pane">
+        <div class="pane-header">
+          <div class="filter-pills">
+            <button class="filter-btn active" data-filter="ALL">All</button>
+            <button class="filter-btn" data-filter="PENDING">Pending</button>
+            <button class="filter-btn" data-filter="DECIDED">Resolved</button>
+          </div>
+          <button id="refreshBtn" class="btn-text" title="Refresh queue">Refresh</button>
+        </div>
+        <div id="queueList" class="queue-list"></div>
+      </aside>
+
+      <section id="inspectorPane" class="inspector-pane">
+        <div class="empty-state">
+          <p class="empty-title">No request selected</p>
+          <p class="empty-sub">Select an intercepted agent call on the left, or fire a simulated call to test Netlify AI Gateway risk scoring.</p>
+          <button class="btn btn-secondary" id="emptySimBtn">+ Simulate Agent Call</button>
+        </div>
+      </section>
+    </main>
+
+    <!-- VIEW 2: POLICIES -->
+    <main id="view-policies" class="single-pane hidden">
+      <div class="pane-head-row">
+        <div>
+          <h1>Policy Rules</h1>
+          <p class="muted">Deterministic gate rules evaluated before any agent tool call executes.</p>
+        </div>
+        <form id="addPolicyForm" class="inline-form">
+          <input id="newToolPattern" type="text" placeholder="e.g. stripe.create_payout" required />
+          <input id="newToolDesc" type="text" placeholder="Rule description" required />
+          <button type="submit" class="btn btn-primary">Add Rule</button>
+        </form>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Tool Pattern</th>
+              <th>Policy Description</th>
+              <th style="width:140px; text-align:right">Gate Mode</th>
+            </tr>
+          </thead>
+          <tbody id="policyTableBody"></tbody>
+        </table>
+      </div>
+    </main>
+
+    <!-- VIEW 3: AUDIT CHAIN -->
+    <main id="view-audit" class="single-pane hidden">
+      <div class="pane-head-row">
+        <div>
+          <h1>SHA-256 Audit Ledger</h1>
+          <p class="muted">Append-only cryptographic chain persisted in Netlify Database. Every entry hashes the previous entry.</p>
+        </div>
+        <button id="exportAuditBtn" class="btn btn-secondary">Export JSON</button>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table mono-table">
+          <thead>
+            <tr>
+              <th style="width:64px">Seq</th>
+              <th style="width:130px">Event</th>
+              <th style="width:120px">Request ID</th>
+              <th>Actor</th>
+              <th>Entry Hash (SHA-256)</th>
+              <th style="width:150px; text-align:right">Timestamp</th>
+            </tr>
+          </thead>
+          <tbody id="auditTableBody"></tbody>
+        </table>
+      </div>
+    </main>
+  </div>
+
+  <!-- SIMULATE MODAL -->
+  <div id="simModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div class="modal-head">
+        <h2>Simulate Intercepted Agent Call</h2>
+        <button id="closeSimBtn" class="btn-text">Esc</button>
+      </div>
+      <p class="muted" style="margin:0 0 14px; font-size:13px;">Fire a realistic tool call into <code>/api/requests</code>. Netlify AI Gateway scores its blast radius and Netlify Database logs it to the queue.</p>
+      <div class="preset-grid">
+        <button class="preset-card" data-sim="refund">
+          <span class="preset-tool">payments.refund</span>
+          <span class="preset-meta">$450 refund · support-agent-04</span>
+        </button>
+        <button class="preset-card" data-sim="merge">
+          <span class="preset-tool">github.merge_pr</span>
+          <span class="preset-meta">PR #142 to main · code-agent-02</span>
+        </button>
+        <button class="preset-card" data-sim="email">
+          <span class="preset-tool">gmail.send_external</span>
+          <span class="preset-meta">Q4 pricing PDF · outreach-agent-07</span>
+        </button>
+        <button class="preset-card danger" data-sim="drop">
+          <span class="preset-tool">db.drop_table</span>
+          <span class="preset-meta">CASCADE prod · db-migration-agent</span>
+        </button>
+      </div>
+      <div id="simStatus" class="sim-status muted"></div>
+    </div>
+  </div>
+
+  <script src="/app.js" type="module"></script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+{
+  "name": "approval-gate",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Approval Gate — Out-of-band human approval inbox and SHA-256 audit ledger for AI agents. Powered by Netlify AI Gateway & Netlify Database.",
+  "dependencies": {
+    "@google/genai": "^1.0.0",
+    "@netlify/database": "^0.1.0"
+  }
+}
